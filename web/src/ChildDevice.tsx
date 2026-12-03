@@ -4,7 +4,7 @@ import { act, call, getToken, Live, setToken } from './api';
 import { Tracker, unlockAudio, type GeoStatus } from './device';
 import { Avatar, Field } from './ui';
 
-const KEY = 'mishmeret.child';
+const KEY = 'hayeled.child';
 
 /** What runs on the child's own phone or watch: share location, one big help button. */
 export function ChildDevice() {

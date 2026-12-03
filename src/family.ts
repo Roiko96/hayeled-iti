@@ -566,7 +566,7 @@ export class FamilyDO extends DurableObject<Env> {
     if (!this.env.VAPID_JWK || !this.env.VAPID_PUBLIC) return;
     let vapid: Vapid;
     try {
-      vapid = { publicKey: this.env.VAPID_PUBLIC, privateJwk: JSON.parse(this.env.VAPID_JWK), subject: this.origin || 'https://mishmeret.app' };
+      vapid = { publicKey: this.env.VAPID_PUBLIC, privateJwk: JSON.parse(this.env.VAPID_JWK), subject: this.origin || 'https://hayeled.roikodev.com' };
     } catch { return; }
     const jobs: Promise<void>[] = [];
     const dead: string[] = [];

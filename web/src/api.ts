@@ -1,6 +1,6 @@
 import type { ChildSnapshot, Notice, Snapshot, StaffSnapshot } from '../../src/types';
 
-const KEY = 'mishmeret.token';
+const KEY = 'hayeled.token';
 export const getToken = (key = KEY) => { try { return localStorage.getItem(key); } catch { return null; } };
 export const setToken = (t: string | null, key = KEY) => {
   try { if (t) localStorage.setItem(key, t); else localStorage.removeItem(key); } catch { /* private mode */ }

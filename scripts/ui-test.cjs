@@ -17,7 +17,7 @@ async function phone(browser) {
 }
 const shot = (page, name) => page.screenshot({ path: `${DIR}/${name}.png` });
 const api = (page, type, p) => page.evaluate(async ([type, p]) => {
-  const r = await fetch('/api/act', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${localStorage.getItem('mishmeret.token')}` }, body: JSON.stringify({ type, p }) });
+  const r = await fetch('/api/act', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${localStorage.getItem('hayeled.token')}` }, body: JSON.stringify({ type, p }) });
   return r.json();
 }, [type, p]);
 
@@ -89,10 +89,10 @@ const api = (page, type, p) => page.evaluate(async ([type, p]) => {
   await sleep(200);
   await shot(d, '06-start-drive');
   await d.getByRole('button', { name: 'מתחילים נסיעה' }).click();
-  await d.getByRole('heading', { name: 'משמרת פעילה' }).waitFor();
+  await d.getByRole('heading', { name: 'מעקב פעיל' }).waitFor();
   await sleep(600);
   await shot(d, '07-driving');
-  await m.getByRole('heading', { name: 'משמרת פעילה' }).waitFor();
+  await m.getByRole('heading', { name: 'מעקב פעיל' }).waitFor();
   check('the other parent sees the drive live', true);
 
   await d.getByRole('button', { name: /הגענו/ }).click();
@@ -142,7 +142,7 @@ const api = (page, type, p) => page.evaluate(async ([type, p]) => {
   // staff link + child device
   const link = await api(d, 'place.staffLink', { id: (await api(d, 'place.add', { name: 'x', kind: 'other', lat: 1, lng: 1 })).data.id });
   check('staff link refused for a place without children is still scoped', !!link.data.token);
-  const places = await d.evaluate(async () => (await (await fetch('/api/state', { headers: { authorization: `Bearer ${localStorage.getItem('mishmeret.token')}` } })).json()).s);
+  const places = await d.evaluate(async () => (await (await fetch('/api/state', { headers: { authorization: `Bearer ${localStorage.getItem('hayeled.token')}` } })).json()).s);
   const gan = places.places.find((p) => p.name === 'גן שושנים');
   const noa = places.children.find((c) => c.name === 'נועה');
   const staffTok = (await api(d, 'place.staffLink', { id: gan.id })).data.token;

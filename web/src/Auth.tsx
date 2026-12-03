@@ -33,7 +33,7 @@ export function Auth({ onToken }: { onToken(token: string): void }) {
     <div className="auth">
       <header className="auth-hero">
         <Seal status="ok" />
-        <h1>משמרת</h1>
+        <h1>הילד איתי</h1>
         <p>אף ילד לא נשאר לבד. ברכב, בגן או בגן השעשועים: עד שמישהו מאשר שהילד בטוח, מישהו יקבל התראה.</p>
       </header>
       <form className="auth-card" onSubmit={submit}>
