@@ -167,7 +167,7 @@ export function describe(s: FamilyState, w: Watch): { title: string; body: strin
     }
     case 'handoff': {
       const to = (w.toMemberId && s.members[w.toMemberId]?.name) || '';
-      if (L === 0) return { title: `קבלת משמרת: ${kids}`, body: `${who} מעביר/ה אליך את האחריות. אשרו שהילדים איתכם.` };
+      if (L === 0) return { title: `קבלת ילדים: ${kids}`, body: `${who} מעביר/ה אליך את האחריות. אשרו שהילדים איתכם.` };
       if (L === 1) return { title: `ההעברה של ${kids} לא אושרה`, body: `${to} עדיין לא אישר/ה קבלה מ${who}.` };
       return { title: `חשש: לא ברור מי עם ${kids}`, body: `${who} העביר/ה אחריות אל ${to} ואין אישור קבלה.` };
     }
@@ -354,12 +354,12 @@ export function startHandoff(
 ): Watch {
   const m = member(s, memberId);
   const to = s.members[p.toMemberId];
-  if (!to || to.id === memberId) throw new UserError('בחרו למי להעביר את המשמרת');
+  if (!to || to.id === memberId) throw new UserError('בחרו למי למסור את הילדים');
   const kids = validKids(s, p.childIds);
   if (!kids.length) throw new UserError('בחרו לפחות ילד אחד');
   for (const w of open(s)) {
     if (w.kind === 'handoff' && w.childIds.some((id) => kids.includes(id))) {
-      throw new UserError('כבר יש העברת משמרת פתוחה לילד הזה');
+      throw new UserError('כבר יש מסירה פתוחה לילד הזה');
     }
   }
   const w: Watch = {
@@ -403,11 +403,11 @@ export function resolve(
   outcomes: Record<string, Outcome> = {},
 ) {
   const w = s.watches[watchId];
-  if (!w || w.phase === 'done') throw new UserError('המשמרת כבר נסגרה');
+  if (!w || w.phase === 'done') throw new UserError('המעקב כבר נסגר');
   const actor = member(s, actorId);
-  if (actor.role === 'emergency' && w.level < 3) throw new UserError('אין הרשאה לאשר את המשמרת הזו');
+  if (actor.role === 'emergency' && w.level < 3) throw new UserError('אין הרשאה לאשר את המעקב הזה');
   if (w.kind === 'handoff' && actorId !== w.toMemberId && w.level < 2) {
-    throw new UserError('רק מי שמקבל את המשמרת יכול לאשר אותה');
+    throw new UserError('רק מי שמקבל את הילדים יכול לאשר אותה');
   }
   if (w.kind === 'sos') {
     endWatch(s, fx, now, w, actor.name, `${actor.name} סגר/ה את קריאת החירום`);
@@ -456,7 +456,7 @@ export function keepGoing(s: FamilyState, fx: Fx, now: number, actorId: string, 
       backToActive(s, fx, now, w, `${actor.name}: בדרך${w.kind === 'pickup' ? ' לאסוף את' : ' עם'} ${kids}`);
       break;
     default:
-      throw new UserError('אי אפשר לדחות את המשמרת הזו');
+      throw new UserError('אי אפשר לדחות את המעקב הזה');
   }
 }
 
@@ -464,13 +464,13 @@ export function cancelWatch(s: FamilyState, fx: Fx, now: number, actorId: string
   const w = s.watches[watchId];
   if (!w || w.phase === 'done') return;
   const actor = member(s, actorId);
-  if (w.kind !== 'handoff') throw new UserError('כדי לסגור משמרת צריך לאשר היכן כל ילד');
+  if (w.kind !== 'handoff') throw new UserError('כדי לסגור מעקב צריך לאשר היכן כל ילד');
   if (actorId !== w.memberId && actorId !== w.toMemberId) throw new UserError('אין הרשאה');
-  endWatch(s, fx, now, w, actor.name, `העברת המשמרת של ${kidsText(s, w.childIds)} בוטלה על ידי ${actor.name}`, 'info');
+  endWatch(s, fx, now, w, actor.name, `מסירת ${kidsText(s, w.childIds)} בוטלה על ידי ${actor.name}`, 'info');
   if (actorId === w.toMemberId && s.members[w.memberId]) {
     fx.notices.push({
       to: [w.memberId], level: 'ask', tag: `w-${w.id}`,
-      title: `${actor.name} לא קיבל/ה את המשמרת`, body: `${kidsText(s, w.childIds)} עדיין באחריותך.`,
+      title: `${actor.name} לא קיבל/ה את הילדים`, body: `${kidsText(s, w.childIds)} עדיין באחריותך.`,
     });
   }
 }
@@ -748,7 +748,7 @@ function reconcile(s: FamilyState, fx: Fx, now: number) {
         endWatch(s, fx, now, w, 'המערכת', `${kidsText(s, w.childIds)} כבר לא ב${s.places[w.placeId ?? '']?.name ?? 'מקום'}`);
       }
     } else if (w.kind !== 'sos' && !w.childIds.length) {
-      endWatch(s, fx, now, w, 'המערכת', 'המשמרת נסגרה', 'info');
+      endWatch(s, fx, now, w, 'המערכת', 'המעקב נסגר', 'info');
     }
   }
 }

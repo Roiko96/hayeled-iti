@@ -5,9 +5,9 @@ export interface Fix { lat: number; lng: number; acc: number; speed: number | nu
 
 export const prefs = {
   get(key: 'autoDrive' | 'unplug', dflt = true): boolean {
-    try { const v = localStorage.getItem(`mishmeret.${key}`); return v === null ? dflt : v === '1'; } catch { return dflt; }
+    try { const v = localStorage.getItem(`hayeled.${key}`); return v === null ? dflt : v === '1'; } catch { return dflt; }
   },
-  set(key: 'autoDrive' | 'unplug', v: boolean) { try { localStorage.setItem(`mishmeret.${key}`, v ? '1' : '0'); } catch { /* ignore */ } },
+  set(key: 'autoDrive' | 'unplug', v: boolean) { try { localStorage.setItem(`hayeled.${key}`, v ? '1' : '0'); } catch { /* ignore */ } },
 };
 
 export type GeoStatus = 'idle' | 'on' | 'denied' | 'unsupported' | 'error';

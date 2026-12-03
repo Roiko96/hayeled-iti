@@ -40,10 +40,10 @@ export function Hero({ onSos }: { onSos(): void }) {
   let sub = snap.children.length
     ? unknown.length
       ? `עוד לא עודכן היכן ${kidsText(st, unknown.map((c) => c.id))}`
-      : 'כל ילד במקום ידוע, אין משמרת פתוחה'
+      : 'כל ילד במקום ידוע, אין מעקב פתוח'
     : 'הוסיפו את הילדים כדי להתחיל';
   if (status === 'active' && worst) {
-    title = 'משמרת פעילה';
+    title = 'מעקב פעיל';
     sub = activeTitle(worst, st);
   } else if (status === 'ask' && worst) {
     title = mine ? 'מחכים לאישור שלך' : 'מחכים לאישור';
@@ -156,6 +156,7 @@ export function ResolveForm({ w, onDone }: { w: Watch; onDone?(): void }) {
 
   return (
     <div className="resolve">
+      {w.kind === 'drive' && <p className="banner warn">לפני שמאשרים: הסתכלו במושב האחורי.</p>}
       {kids.map((c) => (
         <fieldset key={c.id} className="resolve-kid">
           <legend><Avatar emoji={c.emoji} color={c.color} size={30} /> איפה {c.name} עכשיו?</legend>
@@ -371,7 +372,7 @@ export function HandoffSheet({ onClose, preset }: { onClose(): void; preset?: st
   const [to, setTo] = useState<string>();
   const others = snap.members.filter((m) => m.id !== me.id && m.role !== 'emergency');
   return (
-    <Sheet title="העברת משמרת" onClose={onClose}>
+    <Sheet title="מסירת ילדים" onClose={onClose}>
       <h3 className="q">את מי מעבירים?</h3>
       <KidPicker value={kids} onChange={setKids} />
       <h3 className="q">למי?</h3>
@@ -412,7 +413,7 @@ export function ChildStatusSheet({ child, onClose, onHandoff, onDrive }: { child
       </div>
       <div className="stack">
         <button className="btn ghost block" onClick={onDrive}><Icon name="car" /> נסיעה עם {child.name}</button>
-        <button className="btn ghost block" onClick={onHandoff}><Icon name="swap" /> העברת משמרת עם אישור קבלה</button>
+        <button className="btn ghost block" onClick={onHandoff}><Icon name="swap" /> מסירה למבוגר אחר, עם אישור קבלה</button>
         {child.routine?.enabled && (
           <button className="btn ghost block" onClick={async () => { await run('child.skip', { id: child.id, on: !skipping }); onClose(); }}>
             {skipping ? 'בכל זאת הולך/ת למסגרת היום' : `היום ${child.name} לא במסגרת (חופש / מחלה)`}
@@ -424,6 +425,27 @@ export function ChildStatusSheet({ child, onClose, onHandoff, onDrive }: { child
 }
 
 // ---------- home screen ----------
+
+const HOW_KEY = 'hayeled.howSeen';
+function HowItWorks() {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(HOW_KEY) === '1'; } catch { return false; } });
+  if (hidden) return null;
+  const close = () => { try { localStorage.setItem(HOW_KEY, '1'); } catch { /* ignore */ } setHidden(true); };
+  return (
+    <section className="how" aria-label="איך זה עובד">
+      <div className="section-head">
+        <h2 className="section-title">איך זה עובד</h2>
+        <button className="icon-btn" onClick={close} aria-label="הבנתי, להסתיר"><Icon name="x" /></button>
+      </div>
+      <ol className="how-steps">
+        <li><b>לכל ילד יש מבוגר אחראי.</b> רואים כאן בכל רגע איפה כל ילד ועם מי.</li>
+        <li><b>בסוף כל נסיעה מסמנים V</b> לכל ילד: איפה הוא עכשיו.</li>
+        <li><b>אין V? השרת מתריע לבד:</b> קודם לך, אחר כך לכל המשפחה, ואז לאנשי הקשר לחירום.</li>
+      </ol>
+      <button className="btn ghost small" onClick={close}>הבנתי</button>
+    </section>
+  );
+}
 
 type SheetState = null | { t: 'drive'; preset?: string[] } | { t: 'outing' } | { t: 'handoff'; preset?: string[] } | { t: 'child'; id: string } | { t: 'sos' };
 
@@ -441,6 +463,7 @@ export function Home({ goFamily }: { goFamily(): void }) {
     <>
       <Hero onSos={() => setSheet({ t: 'sos' })} />
       <main className="page">
+        <HowItWorks />
         {geo === 'denied' && (
           <p className="banner warn">הגישה למיקום חסומה, ולכן לא נוכל לזהות עצירה או התרחקות מהרכב. אפשרו מיקום לאתר בהגדרות הדפדפן. ההתראות לפי זמן ממשיכות לעבוד.</p>
         )}
@@ -451,9 +474,9 @@ export function Home({ goFamily }: { goFamily(): void }) {
 
         {canAct && snap.children.length > 0 && (
           <div className="actions">
-            <button className="action" onClick={() => setSheet({ t: 'drive' })}><Icon name="car" size={26} /><span>נסיעה עם ילדים</span></button>
-            <button className="action" onClick={() => setSheet({ t: 'outing' })}><Icon name="tree" size={26} /><span>בילוי בחוץ</span></button>
-            <button className="action" onClick={() => setSheet({ t: 'handoff' })}><Icon name="swap" size={26} /><span>העברת משמרת</span></button>
+            <button className="action" onClick={() => setSheet({ t: 'drive' })}><Icon name="car" size={26} /><span>נסיעה עם ילדים</span><small>בסוף מאשרים שכולם יצאו</small></button>
+            <button className="action" onClick={() => setSheet({ t: 'outing' })}><Icon name="tree" size={26} /><span>בילוי בחוץ</span><small>ספירת ילדים כל כמה דקות</small></button>
+            <button className="action" onClick={() => setSheet({ t: 'handoff' })}><Icon name="swap" size={26} /><span>מסירת ילדים</span><small>עובר רק כשהשני מאשר</small></button>
           </div>
         )}
 

@@ -1,5 +1,5 @@
 // Service worker: push notifications + a minimal offline shell.
-const SHELL = 'mishmeret-shell-v1';
+const SHELL = 'hayeled-shell-v2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.add('/')).then(() => self.skipWaiting()));
@@ -26,9 +26,9 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch { /* not JSON */ }
   const urgent = d.level === 'alarm' || d.level === 'ask';
   e.waitUntil(
-    self.registration.showNotification(d.title || 'משמרת', {
+    self.registration.showNotification(d.title || 'הילד איתי', {
       body: d.body || '',
-      tag: d.tag || 'mishmeret',
+      tag: d.tag || 'hayeled',
       renotify: urgent,
       requireInteraction: urgent,
       silent: d.level === 'ok' || d.level === 'info' ? true : undefined,

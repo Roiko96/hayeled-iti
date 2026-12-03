@@ -93,7 +93,7 @@ export function Family() {
           <button className="btn ghost block" onClick={() => setSheet({ t: 'member', member: me })}>השם והטלפון שלי</button>
           <button className="btn ghost block" onClick={logout}>יציאה מהחשבון במכשיר הזה</button>
         </div>
-        <p className="fineprint">משמרת היא שכבת הגנה נוספת ולא תחליף להשגחה. בדפדפן, זיהוי עצירה והתרחקות פועל כשהאפליקציה פתוחה; ההתראות לפי זמן ובדיקות הבוקר פועלות מהשרת גם כשהטלפון כבוי.</p>
+        <p className="fineprint">"הילד איתי" היא שכבת הגנה נוספת ולא תחליף להשגחה. בדפדפן, זיהוי עצירה והתרחקות פועל כשהאפליקציה פתוחה; ההתראות לפי זמן ובדיקות הבוקר פועלות מהשרת גם כשהטלפון כבוי.</p>
       </section>
 
       {sheet?.t === 'child' && <ChildEdit child={sheet.child} onClose={close} onPair={(c) => setSheet({ t: 'pair', child: c })} />}
@@ -189,7 +189,7 @@ function PairSheet({ child, onClose }: { child: PublicChild; onClose(): void }) 
           <QR text={url} />
           <p className="code">{code}</p>
           <p className="muted center">או היכנסו במכשיר הילד אל {location.host}/child והקלידו את הקוד. תקף ל-30 דקות, לשימוש אחד.</p>
-          <button className="btn solid block" onClick={async () => { const r = await share('משמרת', `חיבור המכשיר של ${child.name}`, url); if (r === 'copied') toast('הקישור הועתק', 'ok'); }}><Icon name="share" /> שליחת הקישור</button>
+          <button className="btn solid block" onClick={async () => { const r = await share('הילד איתי', `חיבור המכשיר של ${child.name}`, url); if (r === 'copied') toast('הקישור הועתק', 'ok'); }}><Icon name="share" /> שליחת הקישור</button>
         </>
       ) : <p className="muted center">מכינים קוד…</p>}
     </Sheet>
@@ -243,7 +243,7 @@ function StaffLinkSheet({ place, onClose }: { place: PublicPlace; onClose(): voi
       {token ? (
         <>
           <QR text={url} />
-          <button className="btn solid block" onClick={async () => { const r = await share('משמרת', `קישור צוות עבור ${place.name}`, url); if (r === 'copied') toast('הקישור הועתק', 'ok'); }}><Icon name="share" /> שליחת הקישור</button>
+          <button className="btn solid block" onClick={async () => { const r = await share('הילד איתי', `קישור צוות עבור ${place.name}`, url); if (r === 'copied') toast('הקישור הועתק', 'ok'); }}><Icon name="share" /> שליחת הקישור</button>
           <button className="btn ghost block danger-text" onClick={async () => { await run('place.staffLink', { id: place.id, revoke: true }); onClose(); }}>ביטול הקישור הקיים</button>
         </>
       ) : <p className="muted center">מכינים קישור…</p>}
@@ -276,7 +276,7 @@ function InviteSheet({ onClose }: { onClose(): void }) {
           <p className="explain">מי שיפתח את הקישור יירשם ויצטרף אל {snap.family.name} בתור {ROLE[role]}. הקישור תקף לשבוע.</p>
           <QR text={url} />
           <p className="code">{code}</p>
-          <button className="btn solid block" onClick={async () => { const r = await share('משמרת', `הצטרפו אל ${snap.family.name} במשמרת`, url); if (r === 'copied') toast('הקישור הועתק', 'ok'); }}><Icon name="share" /> שליחת ההזמנה</button>
+          <button className="btn solid block" onClick={async () => { const r = await share('הילד איתי', `הצטרפו אל ${snap.family.name} ב"הילד איתי"`, url); if (r === 'copied') toast('הקישור הועתק', 'ok'); }}><Icon name="share" /> שליחת ההזמנה</button>
         </>
       )}
     </Sheet>
@@ -319,7 +319,7 @@ function DeviceSection() {
     on: 'התראות פועלות גם כשהאפליקציה סגורה',
     off: 'התראות כבויות במכשיר הזה',
     blocked: 'ההתראות חסומות. אפשרו אותן לאתר בהגדרות הדפדפן.',
-    'needs-install': 'באייפון: לחצו על "שיתוף" ואז "הוסף למסך הבית", ופתחו את משמרת משם.',
+    'needs-install': 'באייפון: לחצו על "שיתוף" ואז "הוסף למסך הבית", ופתחו את "הילד איתי" משם.',
     unsupported: 'הדפדפן הזה לא תומך בהתראות. נסו Chrome או Safari מעודכן.',
   };
   const geoText = geo === 'on' ? 'מיקום מדויק פעיל' : geo === 'denied' ? 'המיקום חסום בהגדרות הדפדפן' : geo === 'unsupported' ? 'המכשיר לא תומך במיקום' : 'ממתין למיקום…';

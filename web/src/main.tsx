@@ -128,7 +128,7 @@ function Main({ token, onLogout }: { token: string; onLogout(): void }) {
           <div className="prompt" role="alertdialog" aria-label="זיהוי נסיעה">
             <strong>נראה שאתם בנסיעה. יש ילדים ברכב?</strong>
             <div className="row-btns">
-              <button className="btn solid grow" onClick={() => { setDrivePrompt(false); setDriveSheet(true); }}>כן, להתחיל משמרת</button>
+              <button className="btn solid grow" onClick={() => { setDrivePrompt(false); setDriveSheet(true); }}>כן, להתחיל מעקב</button>
               <button className="btn ghost" onClick={() => { setDrivePrompt(false); snoozeDrive.current = Date.now() + 30 * 60_000; }}>אין ילדים</button>
             </div>
           </div>
